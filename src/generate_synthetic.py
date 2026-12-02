@@ -220,6 +220,20 @@ attempts.append(attempt_rows(paid, "success", paid["payment_total"]))
 retry = paid[rng.random(len(paid)) < 0.03]       # harmless: failed once, then recovered
 attempts.append(attempt_rows(retry, "failed", retry["payment_total"], hours=-1))
 
+# 6. Hidden pattern (NOT covered by any SQL rule): refund abuse by bad agents.
+#    Refunds stay under the item value, so the policy rules cannot see them.
+already_refunded = set(pd.concat(refunds)["order_id"])
+pool = clean[clean["order_status"].eq("delivered")
+             & ~clean["order_id"].isin(already_refunded)]
+k_h = int(round(0.005 * len(delivered)))
+w_h = np.where(pool["seller_id"].isin(bad_sellers), BAD_SELLER_WEIGHT, 1.0)
+hid = pool.loc[rng.choice(pool.index.to_numpy(), size=k_h,
+                          replace=False, p=w_h / w_h.sum())]
+hid_amt = money(hid["item_total"].to_numpy() * rng.uniform(0.85, 1.0, len(hid)))
+hid_agents = rng.choice(BAD_AGENTS, size=len(hid))
+refunds.append(refund_rows(hid, hid_amt, hid_agents, rng.integers(5, 21, len(hid))))
+labels.append(label_rows(hid, "hidden_refund_abuse", hid_amt))
+
 # ---------------- Write to MySQL ----------------
 tables = {
     "billing_records": pd.concat(invoices, ignore_index=True),
