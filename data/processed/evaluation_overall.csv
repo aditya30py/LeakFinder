@@ -1,0 +1,5 @@
+detector,flagged,precision,recall,f1,value_recall
+SQL rules only,4821,1.0,0.909,0.952,0.878
+Isolation Forest only,5401,0.55,0.56,0.555,0.632
+Rules + Isolation Forest,7731,0.686,0.999,0.814,1.0
+Risk score >= 40,19739,0.269,0.999,0.423,1.0

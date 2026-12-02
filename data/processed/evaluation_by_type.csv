@@ -1,0 +1,7 @@
+leak_type,orders,recall_rules,recall_ml,recall_combined
+abnormal_refund,965,1.0,1.0,1.0
+billing_mismatch,1447,1.0,0.157,1.0
+duplicate_or_missed,482,0.994,0.015,0.994
+excess_discount,965,1.0,0.484,1.0
+failed_payment,965,1.0,0.855,1.0
+hidden_refund_abuse,482,0.0,1.0,1.0
